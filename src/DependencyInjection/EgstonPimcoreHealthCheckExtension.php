@@ -154,6 +154,7 @@ class EgstonPimcoreHealthCheckExtension extends ConfigurableExtension implements
                 ->setArgument('$assertions', $endpointConfig['assert'] ?? [])
                 ->setArgument('$apiKey', $endpointConfig['api_key'] ?? null)
                 ->setArgument('$operationName', $endpointConfig['operation_name'] ?? null)
+                ->setArgument('$requestAttributes', $endpointConfig['request_attributes'] ?? [])
                 ->addTag('egston.pimcore_health_check.check');
 
             $container->setDefinition($serviceId, $definition);

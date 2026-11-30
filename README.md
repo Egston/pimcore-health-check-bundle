@@ -169,6 +169,7 @@ Each entry surfaces in the response as `graphql_internal_<name>`. Configuration 
 - `path`: In-process URI path to dispatch the synthetic request against. **Must target a route intended for unauthenticated access** — see the security caveat below.
 - `query`: GraphQL query payload (defaults to `{ __typename }`).
 - `api_key`: Optional API key appended as `?apikey=<value>` when provided. Same convention as the HTTP `graphql:` block, useful for Pimcore DataHub endpoints that expect query-string authentication.
+- `request_attributes`: Optional map of request attribute names to scalar values (default empty). Each is set on the sub-request before dispatch, so a flag that the host application reads from the request attributes can be set for the probe, such as one that makes a cache layer skip it.
 - `assert.path` / `assert.equals` / `assert.contains` / `assert.is_empty`: Same assertion DSL as the HTTP `graphql:` block.
 
 **Coverage trade-off**: `graphql_internal` does NOT exercise the upstream nginx / FastCGI bridge — only the Symfony kernel and below. nginx-config issues fail loudly at chart upgrade and are better caught by external synthetic monitoring (e.g. Google Cloud Monitoring uptime checks against the public ingress) than by a kubelet probe. Pair `graphql_internal` (per-pod readiness) with synthetic monitoring (cluster-level e2e) for full coverage.

@@ -27,7 +27,9 @@ class GraphQlSubRequestCheck implements HealthCheckInterface
     use AssertsResponsePayload;
 
     /**
-     * @param array<string, mixed> $assertions
+     * @param array<string, mixed>  $assertions
+     * @param array<string, scalar> $requestAttributes Attributes set on the
+     *                                                 sub-request before it is dispatched.
      */
     public function __construct(
         private readonly HttpKernelInterface $kernel,
@@ -39,6 +41,7 @@ class GraphQlSubRequestCheck implements HealthCheckInterface
         private readonly array $assertions,
         private readonly ?string $apiKey = null,
         private readonly ?string $operationName = null,
+        private readonly array $requestAttributes = [],
     ) {
     }
 
@@ -59,6 +62,9 @@ class GraphQlSubRequestCheck implements HealthCheckInterface
                 ['CONTENT_TYPE' => 'application/json'],
                 json_encode($this->buildBody(), JSON_THROW_ON_ERROR)
             );
+            foreach ($this->requestAttributes as $attributeName => $attributeValue) {
+                $request->attributes->set((string) $attributeName, $attributeValue);
+            }
 
             $response = $this->dispatchWithTimeout($request);
         } catch (\JsonException $exception) {
